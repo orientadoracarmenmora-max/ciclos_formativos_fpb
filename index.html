@@ -222,7 +222,7 @@ main { overflow: clip; }
 }
 @media print { .topbar { display: none; } main { overflow: visible; } .sheet.leaving { position: static; } .sheet { box-shadow: none; filter: none; transform: none; opacity: 1; } .sheet::before { display: none; } }
 </style>
-</head>
+<script src="phonon-lector.js?v=1"></script></head>
 <body>
 <a class="skip" href="#contenido">Saltar a los ciclos</a>
 <div class="topbar"><div class="wrap">
@@ -1027,11 +1027,17 @@ function setSelect(control, value, fallback) {
   control.value = [...control.options].some(option => option.value === value) ? value : fallback;
 }
 
+const phonon = createPhononReader({report:()=>{}});
+let phononJob;
+function defaultVoice() {
+  const chrome = /(?:Chrome|CriOS)\//.test(navigator.userAgent) && !/(?:Edg|OPR|SamsungBrowser)/.test(navigator.userAgent);
+  return chrome && googleVoice() ? 'google' : canPiper ? 'phonon:Noa' : 'device';
+}
 function applyPreferences() {
   setSelect(size, preferences.size, defaults.size);
   setSelect(font, preferences.font, defaults.font);
   setSelect(speed, preferences.speed, defaults.speed);
-  setSelect(voice, preferences.voice, defaults.voice);
+  setSelect(voice, preferences.voice || defaultVoice(), defaultVoice());
   get('size-value').textContent = size.value + ' %';
   setSelect(contrast, String(preferences.contrast), String(defaults.contrast));
   root.style.fontSize = size.value + '%';
@@ -1047,14 +1053,19 @@ function refreshVoices() {
   voices = canSpeak ? synth.getVoices().filter(item => /^es[-_]es$/i.test(item.lang)) : [];
   voices.sort((a, b) => a.name.localeCompare(b.name, 'es'));
   const google = googleVoice();
-  voice.replaceChildren(new Option('Automática · ' + (google?.name || (canPiper ? 'Piper Sharvard' : 'Español de España')), ''));
-  if (canPiper) voice.add(new Option('Piper Sharvard · Segunda voz', 'piper'));
-  for (const item of voices) voice.add(new Option(item.name + ' (' + item.lang + ')', item.voiceURI));
-  setSelect(voice, preferences.voice, defaults.voice);
+  const first = new Option(googleChromeLabel, 'google');
+  first.disabled = !google;
+  voice.replaceChildren(first, phononOptions());
+  if (canPiper) voice.add(new Option('Piper Sharvard', 'piper'));
+  voice.add(new Option('Voz del dispositivo', 'device'));
+  for (const item of voices) {
+    if (item !== google) voice.add(new Option(item.name + ' (' + item.lang + ')', item.voiceURI));
+  }
+  setSelect(voice, preferences.voice || defaultVoice(), defaultVoice());
 }
 
 function wantsPiper() {
-  return canPiper && (voice.value === 'piper' || (!voice.value && !googleVoice()));
+  return canPiper && voice.value === 'piper';
 }
 
 function preparePiper() {
@@ -1137,15 +1148,17 @@ function speakPiper(text, rate, id, fallback) {
       if (session !== id) return;
       audioSource = null;
       stop.disabled = true;
-      status.textContent = 'Lectura finalizada.';
+      status.textContent = '';
     };
     audioSource.start();
-    status.textContent = 'Leyendo con Piper Sharvard.';
+    status.textContent = '';
   };
   worker.postMessage({text, speed: rate, id, modelKey: 'piper'});
 }
 
 function stopReading(message = '') {
+  phononJob?.abort();
+  phononJob = null;
   session += 1;
   if (canSpeak) synth.cancel();
   currentSpeech = null;
@@ -1197,9 +1210,18 @@ function readPage() {
   stopReading();
   const id = session;
   const sentences = sentencesFor(pages[page]);
-  const selected = voices.find(item => item.voiceURI === voice.value) || googleVoice()
-    || voices.find(item => item.default) || voices[0];
+  const selected = voice.value === 'google' ? googleVoice() : voices.find(item => item.voiceURI === voice.value)
+    || voices.find(item => item.localService && item !== googleVoice()) || voices.find(item => item !== googleVoice());
   const rate = Number(speed.value);
+  if (voice.value.startsWith('phonon:')) {
+    const job = new AbortController();
+    phononJob = job;
+    stop.disabled = false;
+    void phonon.play(sentences.join(' '), voice.value.slice(7), rate || 1, job.signal)
+      .then(() => { if (phononJob === job) stopReading(); })
+      .catch(() => { if (phononJob === job) { phononJob = null; readDevice(sentences, selected, rate, id); } });
+    return;
+  }
   const usePiper = wantsPiper();
   if (usePiper && piperReady) {
     speakPiper(sentences.join(' '), rate, id, () => readDevice(sentences, selected, rate, id));
@@ -1217,14 +1239,14 @@ function readDevice(sentences, selected, rate, id) {
   }
   let index = 0;
   stop.disabled = false;
-  status.textContent = 'Leyendo la página ' + (page + 1) + ' de ' + pages.length + '…';
+  status.textContent = '';
 
   function readNext() {
     if (session !== id) return;
     if (index === sentences.length) {
       currentSpeech = null;
       stop.disabled = true;
-      status.textContent = 'Lectura finalizada.';
+      status.textContent = '';
       return;
     }
     const speech = new SpeechSynthesisUtterance(sentences[index++]);
@@ -1378,6 +1400,7 @@ window.addEventListener('afterprint', () => {
 });
 
 refreshVoices();
+setTimeout(() => { if (voice.value.startsWith('phonon:')) void phonon.preload().catch(()=>{}); }, 500);
 if (canSpeak) synth.addEventListener('voiceschanged', refreshVoices);
 if (canSpeak || canPiper) {
   listen.addEventListener('click', readPage);
