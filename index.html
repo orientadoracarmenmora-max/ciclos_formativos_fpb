@@ -223,10 +223,24 @@ main { overflow: clip; }
 @media print { .topbar { display: none; } main { overflow: visible; } .sheet.leaving { position: static; } .sheet { box-shadow: none; filter: none; transform: none; opacity: 1; } .sheet::before { display: none; } }
 </style>
 <script src="phonon-lector.js?v=1"></script><style id="phonon-credits-style">.info-access-row{display:inline-flex;align-items:center;gap:.35rem;flex:none;max-width:100%}.info-access-row>.phonon-info-trigger{flex:none;min-width:2.15rem;padding:.3rem;border-radius:50%;aspect-ratio:1}.phonon-info-dialog{max-width:min(34rem,calc(100% - 2rem));max-height:85vh;overflow:auto;color:CanvasText;background:Canvas;border:1px solid currentColor;border-radius:1rem;padding:1.1rem}.phonon-info-dialog::backdrop{background:#0007}</style></head>
+<style>
+#licencias-documento{position:static;display:block;max-width:72rem;margin:2rem auto 0;padding:1rem;line-height:1.5;text-align:start;font-size:.9rem}
+#licencias-documento h3{font-size:1rem;margin:.65rem 0 .35rem}
+#licencias-documento p{margin:.35rem 0}
+.info-access-row>#study-info-open.info-small,.info-access-row>.info-small,.info-access-row>details>summary.info-small,.reading-toolbar>.info-small{
+ box-sizing:border-box;width:1.6rem;min-width:1.6rem;height:1.6rem;min-height:1.6rem;padding:0;
+ display:inline-grid;place-items:center;flex:none;border-radius:50%;font-size:.95rem;line-height:1;text-decoration:none;margin:0
+}
+.info-access-row .info-small>span{width:100%;height:100%;font-size:.95rem}
+</style>
 <body>
 <a class="skip" href="#contenido">Saltar a los ciclos</a>
 <div class="topbar"><div class="wrap">
-  <div class="tools" role="group" aria-label="Lectura en voz alta y accesibilidad">
+  <div class="tools" role="group" aria-label="Lectura en voz alta y accesibilidad"><div class="info-access-row"><details class="toolbar-menu info-menu"><summary aria-label="Información" class="info-small">ℹ</summary>
+      <div class="toolbar-panel">
+
+<h2>Oferta de Grado Básico en la comarca de la Vega Baja</h2><p>Oferta del curso 2026–27 actualizada con el listado del 6 de julio de 2026.</p><p><a href="https://ceice.gva.es/documents/388109149/390313595/Oferta+26-27_06072026.pdf/a1b45a0d-c4a7-be7d-7119-ac5dcde27394" target="_blank" rel="noopener">Consultar el listado oficial (PDF)</a></p><section id="licencias-documento" aria-label="Licencias del material"><p>Material didáctico original de Carmen Martínez Mora · <a rel="license" href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.es">CC BY-NC-ND 4.0</a>.</p><section class="phonon-credits" aria-label="Voces y licencias"><h3>Voces y licencias</h3><p><a href="https://huggingface.co/gradium/phonon-40m-es">Phonon 40M Español</a> de Gradium · versión Q8 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es">CC BY-NC 4.0</a> (uso no comercial).</p><p><a href="https://huggingface.co/gradium/phonon-voices">Catálogo de voces de Gradium</a> · <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>.</p></section></section></div>
+    </details><button type="button" id="a11y" aria-haspopup="dialog">▸ Accesibilidad</button></div>
     
     <button type="button" id="listen" class="primary">▶ Escuchar</button>
     <button type="button" id="stop" disabled>■ Detener</button>
@@ -240,11 +254,7 @@ main { overflow: clip; }
     </label>
     </div></details>
     <div class="toolbar-actions"><button type="button" id="pdf" aria-haspopup="dialog">Guardar PDF</button>
-    <div class="info-access-row"><details class="toolbar-menu info-menu"><summary aria-label="Información">ℹ</summary>
-      <div class="toolbar-panel">
-<section class="phonon-credits" aria-label="Voces y licencias"><h3>Voces y licencias</h3><p><a href="https://huggingface.co/gradium/phonon-40m-es">Phonon 40M Español</a> de Gradium · versión Q8 · <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.es">CC BY-NC 4.0</a> (uso no comercial).</p><p><a href="https://huggingface.co/gradium/phonon-voices">Catálogo de voces de Gradium</a> · <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>.</p></section>
-<h2>Oferta de Grado Básico en la comarca de la Vega Baja</h2><p>Oferta del curso 2026–27 actualizada con el listado del 6 de julio de 2026.</p><p><a href="https://ceice.gva.es/documents/388109149/390313595/Oferta+26-27_06072026.pdf/a1b45a0d-c4a7-be7d-7119-ac5dcde27394" target="_blank" rel="noopener">Consultar el listado oficial (PDF)</a></p></div>
-    </details><button type="button" id="a11y" aria-haspopup="dialog">▸ Accesibilidad</button></div></div>
+    </div>
   </div>
   <div id="voice-loading" hidden><div id="voice-load-label">Descargando Piper Sharvard…</div><progress id="voice-progress" aria-labelledby="voice-load-label" max="100"></progress></div>
   <p id="speech-status" role="status"></p>
@@ -1441,5 +1451,6 @@ document.addEventListener('keydown', event => {
   }
 });
 </script>
+
 </body>
 </html>
